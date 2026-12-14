@@ -19,9 +19,12 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Run
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python news_impact.py ${{ github.event_name == 'workflow_dispatch' && '--test' || '' }}
+          RAW_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          RAW_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          export TELEGRAM_BOT_TOKEN=$(printf '%s' "$RAW_TOKEN" | tr -d '[:space:]')
+          export TELEGRAM_CHAT_ID=$(printf '%s' "$RAW_CHAT" | tr -d '[:space:]')
+          python news_impact.py ${{ github.event_name == 'workflow_dispatch' && '--test' || '' }}
       - name: Save state
         run: |
           git config user.name newsbot
